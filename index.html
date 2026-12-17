@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>26-27-1-期末课表（12/21–12/30）</title>
+<style>
+  :root{
+    --bg:#EDF1F4; --card:#fff; --ink:#1f2329; --muted:#5a6b7d; --line:#dbe4ea; --accent:#529CAF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+  header{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#529CAF,#76B5C8);color:#fff;padding:12px 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  header h1{font-size:17px;font-weight:700}
+  header .sub{font-size:11px;opacity:.85;margin-top:2px}
+  .control-row{display:flex;align-items:stretch;gap:8px;margin-top:10px}
+  .weekbar{display:flex;align-items:center;gap:4px;flex:1;min-width:0;background:rgba(255,255,255,.16);border-radius:10px;padding:4px 6px}
+  .weekbar .wk-btn{width:32px;height:34px;flex:none;border:none;border-radius:8px;background:rgba(255,255,255,.22);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+  .weekbar .wk-btn:disabled{opacity:.35;cursor:default}
+  .weekbar .wk-label{flex:1;text-align:center;font-weight:700;font-size:14px;white-space:nowrap}
+  .filters{display:flex;gap:6px;flex:1;min-width:0}
+  .filter{flex:1;padding:8px 0;border:none;border-radius:9px;background:rgba(255,255,255,.2);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+  .filter.active{background:#fff;color:#529CAF;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .wrap{padding:10px 6px 90px}
+  table.tb{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+  .tb th{background:#fff;color:#4b5563;font-size:12px;font-weight:700;padding:6px 2px;border-bottom:2px solid var(--line);text-align:center}
+  .tb th:first-child{width:52px}
+  .tb th .day{display:block}
+  .tb .hdr-week th{border-bottom:1px solid var(--line)}
+  .tb .hdr-week .hdr-month{color:#529CAF;font-size:11px;font-weight:800;vertical-align:middle}
+  .tb .hdr-date th{padding:1px 2px 4px;border-bottom:2px solid var(--line)}
+  .tb .hdr-date .hdr-empty{background:#fff}
+  .tb .hdr-date .dnum{display:inline-block;color:#529CAF;font-size:11px;font-weight:700}
+  .tb .hdr-date .dnum.is-today{background:#529CAF;color:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center}
+  .tb td.time{width:52px;font-size:9px;color:#9aa1ac;text-align:center;vertical-align:middle;font-weight:600;background:#fff;border-bottom:1px solid #f0f1f3;padding:0 2px 0 0}
+  .tb td.time b{display:block;font-size:10px;color:#6b7280}
+  .tb td.time small{display:block;font-size:8.5px;color:#a5adba;line-height:1.15}
+  .tb td{border:1px solid var(--line);background:#fdfdfe;vertical-align:top;padding:2px;height:92px;position:relative}
+  .tb td.empty{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f6f6f7 6px,#f6f6f7 12px)}
+  .tb td.spanned{visibility:hidden;border:none;padding:0}
+  .course{border-radius:5px;padding:3px;height:100%;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);min-height:100%;cursor:pointer;margin-bottom:2px}
+  .course:last-child{margin-bottom:0}
+  .course .txt{border-radius:4px;padding:2px;display:flex;flex-direction:column;gap:1px;margin:1px;min-width:0;background:#fff;flex:1;justify-content:center}
+  .course .nm{font-size:9.5px;font-weight:700;line-height:1.2;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .course .meta{font-size:7.5px;opacity:.85;line-height:1.25;word-break:break-all}
+  .course .tag{position:absolute;top:3px;right:3px;font-size:8px;font-weight:800;border-radius:3px;padding:0 4px;line-height:14px}
+  .course .time-tag{font-size:8px;font-weight:800;margin-right:2px}
+  .course.teach{color:#8A2931}
+  .course.teach .tag{background:rgba(170,51,60,.15);color:#8A2931}
+  .course.phd{color:#2E6E81;background:#EAF4F8}
+  .course.phd .tag{background:rgba(46,110,129,.18);color:#2E6E81}
+  .course.proctor{background:#F3E6F7;color:#7B3FA0}
+  .course.proctor .tag{background:rgba(123,63,160,.15);color:#7B3FA0}
+  .course.exam{background:#E1F3E4;color:#1F7A3A}
+  .course.exam .tag{background:rgba(31,122,58,.15);color:#1F7A3A}
+  .foot{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding:8px 14px;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:10px;justify-content:center}
+  .foot .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
+  .overlay{position:fixed;inset:0;background:rgba(46,110,129,.30);opacity:0;visibility:hidden;transition:opacity .18s;z-index:99}
+  .overlay.show{opacity:1;visibility:visible}
+  .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(46,110,129,.25);width:min(320px,86vw);z-index:100;opacity:0;visibility:hidden;transition:all .18s}
+  .modal.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+  .modal-close{position:absolute;top:10px;right:14px;border:none;background:none;font-size:24px;line-height:1;color:#76B5C8;cursor:pointer;padding:4px}
+  .modal-body{padding:22px 20px 20px}
+  .m-title{font-size:16px;font-weight:800;color:#2E6E81;line-height:1.35;padding-right:22px;margin-bottom:6px}
+  .m-tag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#529CAF;border-radius:4px;padding:1px 7px;margin-bottom:10px}
+  .m-rows{margin-top:2px;border-top:1px solid #EAF4F8;padding-top:10px}
+  .m-row{display:flex;align-items:baseline;gap:10px;padding:4px 0;font-size:13px}
+  .m-row .k{flex:0 0 46px;color:#76B5C8;font-size:12px;font-weight:700}
+  .m-row .v{color:#2E6E81;line-height:1.4;word-break:break-all}
+  .m-note{margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(230,168,23,.12);border:1px solid rgba(230,168,23,.35);color:#8a6410;font-size:11.5px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>26-27-1 · 期末课表</h1>
+  <div class="sub">12/21–12/30 ｜ 城科任教 · 工商博士 · 监考 · 考试</div>
+  <div class="control-row">
+    <div class="weekbar">
+      <button class="wk-btn" id="wkPrev">‹</button>
+      <div class="wk-label" id="wkLabel">第16周</div>
+      <button class="wk-btn" id="wkNext">›</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <table class="tb" id="tb">
+    <thead>
+      <tr class="hdr-week">
+        <th class="hdr-month" id="hdrMonth"></th>
+        <th><span class="day">周一</span></th>
+        <th><span class="day">周二</span></th>
+        <th><span class="day">周三</span></th>
+        <th><span class="day">周四</span></th>
+        <th><span class="day">周五</span></th>
+      </tr>
+      <tr class="hdr-date">
+        <th class="hdr-empty"></th>
+        <th><span class="dnum"></span></th>
+        <th><span class="dnum"></span></th>
+        <th><span class="dnum"></span></th>
+        <th><span class="dnum"></span></th>
+        <th><span class="dnum"></span></th>
+      </tr>
+    </thead>
+    <tbody id="tby"></tbody>
+  </table>
+  <div style="text-align:center;color:#c0c6cf;font-size:12px;padding:24px 0" id="nolec" hidden>本周没有安排 🎉</div>
+</div>
+
+<div class="foot">
+  <span><span class="dot" style="background:#529CAF"></span>今天高亮</span>
+  <span><span class="dot" style="background:#8A2931"></span>任教</span>
+  <span><span class="dot" style="background:#2E6E81"></span>博士</span>
+  <span><span class="dot" style="background:#7B3FA0"></span>监考</span>
+  <span><span class="dot" style="background:#1F7A3A"></span>考试</span>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <button class="modal-close" onclick="closeModal()">&times;</button>
+  <div class="modal-body" id="modalBody"></div>
+</div>
+
+<script>
+// ================= 时间行（按【时间点】排，不按第几节排） =================
+// 每一行是一个具体时间段；不同来源（任教/博士/监考/考试）时间点不同也能各自落位
+const SLOTS = [
+  {id:1, label:'1–2节',  time:'08:20–10:00'},
+  {id:2, label:'3–4节',  time:'10:30–12:10'},
+  {id:3, label:'午间',   time:'12:20–14:00'},
+  {id:4, label:'5–6节',  time:'14:00–15:40'},
+  {id:5, label:'7–8节',  time:'16:00–17:40'},
+  {id:6, label:'9–10节', time:'18:30–20:30'},
+];
+
+// ================= 数据（按日期+时间点） =================
+// kind: teach 任教 | phd 博士 | proctor 监考 | exam 考试
+// date: 'MM-DD'（2026年12月）；slot: 对应 SLOTS.id
+const DATA = [
+  // ---------- 课程（第16周 12/21–12/27） ----------
+  {kind:'phd',   date:'12-22', slot:2, name:'英语', room:'明智楼110415', who:'吴庸/罗志高', week:'第16周', time:'10:20–11:50（3–4节 · 博士）'},
+  {kind:'teach', date:'12-23', slot:2, name:'会计学', room:'A主204', cls:'25国贸[1-3]班+菁英实验1班', week:'第16周'},
+  {kind:'teach', date:'12-23', slot:4, span:2, name:'HR大数据分析与可视化', room:'A6307', cls:'24人力01班', week:'第16周', time:'14:00–17:40（5–8节）'},
+  {kind:'teach', date:'12-23', slot:6, name:'会计学', room:'A主304', cls:'25国贸4班+数字经济[1-2]班', week:'第16周', time:'18:50–20:30（9–10节）'},
+  {kind:'teach', date:'12-24', slot:1, name:'会计学', room:'A主205', cls:'25国贸4班+数字经济[1-2]班', week:'第16周'},
+  {kind:'teach', date:'12-25', slot:1, span:2, name:'应用统计学', room:'A实403', cls:'25国贸[1-2]班+菁英班', week:'第16周', time:'08:20–12:10（1–4节连堂）'},
+  {kind:'teach', date:'12-25', slot:4, span:2, name:'HR大数据分析与可视化', room:'A3202', cls:'24人力01班', week:'第16周', time:'14:00–17:40（5–8节连堂）'},
+
+  // ---------- 监考（换后 5 场） ----------
+  {kind:'proctor', date:'12-24', slot:6, name:'国际经济学', room:'A6405', cls:'25国际经济与贸易[3-4]班', partner:'监考1 陈鹏', week:'第16周', time:'18:30–20:30'},
+  {kind:'proctor', date:'12-29', slot:6, name:'会计学', room:'A主413', cls:'25国贸4班+数字经济[1-2]班', partner:'监考1 马青青', week:'第17周', time:'18:30–20:30'},
+  {kind:'proctor', date:'12-30', slot:1, name:'税法', room:'A主507', cls:'26会计学（专升本）[4-5]班', partner:'监考1 巫婉榕', week:'第17周', time:'08:20–10:20'},
+  {kind:'proctor', date:'12-30', slot:3, name:'金融学[讲课学时]', room:'A主206', cls:'26会计学（注册会计师）[1-2]班', partner:'监考1 黄超', week:'第17周', time:'12:20–14:00'},
+  {kind:'proctor', date:'12-30', slot:6, name:'国际商务英语', room:'A教203', cls:'26国贸（专升本）01班', partner:'监考1 李兰', week:'第17周', time:'18:30–20:30'},
+
+  // ---------- 考试（还剩两场） ----------
+  {kind:'exam', date:'12-28', slot:4, name:'高级宏观经济学', room:'田家炳306', week:'第17周', time:'14:00–16:00'},
+  {kind:'exam', date:'12-29', slot:4, name:'英语考试', room:'明智楼405', week:'第17周', time:'14:00–16:00'},
+];
+
+// ================= 周定义 =================
+const WEEKS = [
+  {week:16, mon:'12-21', days:['12-21','12-22','12-23','12-24','12-25'], label:'第16周 · 12/21–12/25'},
+  {week:17, mon:'12-28', days:['12-28','12-29','12-30'],              label:'第17周 · 12/28–12/30'},
+];
+const HEAD_DATE = {16:['21','22','23','24','25'], 17:['28','29','30','','']};
+let curIdx = 1;   // 默认显示第17周（离今天近）
+
+const COL = {
+  teach:  {bg:'#FBE7E6', fg:'#8A2931', tag:'教'},
+  phd:    {bg:'#EAF4F8', fg:'#2E6E81', tag:'博'},
+  proctor:{bg:'#F3E6F7', fg:'#7B3FA0', tag:'监'},
+  exam:   {bg:'#E1F3E4', fg:'#1F7A3A', tag:'考'},
+};
+
+function render(){
+  const W = WEEKS[curIdx];
+  // 固定 5 列日历：周一…周五；不足的日期置 null
+  const CAL_DAYS = ['周一','周二','周三','周四','周五'];
+  const WDAYS = [];
+  for(let i=0;i<5;i++){ WDAYS.push(W.days[i] || null); }
+  document.getElementById('wkLabel').textContent = W.label;
+  document.getElementById('wkPrev').disabled = curIdx===0;
+  document.getElementById('wkNext').disabled = curIdx===WEEKS.length-1;
+  document.getElementById('hdrMonth').textContent = '12月';
+  const dnums = document.querySelectorAll('.hdr-date .dnum');
+  const hd = HEAD_DATE[W.week];
+  dnums.forEach((el,i)=>{
+    el.textContent = hd[i] || '';
+    el.classList.remove('is-today');
+  });
+
+  const tby = document.getElementById('tby');
+  tby.innerHTML = '';
+  let any = false;
+
+  const today = new Date();
+  const mdToday = String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  const ti = WDAYS.indexOf(mdToday);
+  if(ti>=0) dnums[ti].classList.add('is-today');
+
+  // 跨行(span)占用跟踪：key = dateStr+'|'+slotId
+  const covered = {};
+  SLOTS.forEach(slot=>{
+    const tr = document.createElement('tr');
+    const tdT = document.createElement('td');
+    tdT.className='time';
+    tdT.innerHTML = `<b>${slot.label}</b><small>${slot.time}</small>`;
+    tr.appendChild(tdT);
+
+    WDAYS.forEach(dateStr=>{
+      if(!dateStr){
+        const ph = document.createElement('td');
+        ph.className='empty';
+        tr.appendChild(ph);
+        return;
+      }
+      if(covered[dateStr+'|'+slot.id]){
+        const ph = document.createElement('td');
+        ph.className='spanned';
+        ph.style.display='none';
+        tr.appendChild(ph);
+        return;
+      }
+      const td = document.createElement('td');
+      const items = DATA.filter(x=>x.date===dateStr && x.slot===slot.id);
+      if(items.length===0){ td.className='empty'; tr.appendChild(td); return; }
+      any = true;
+      const sp = items.reduce((m,x)=>Math.max(m, x.span||1), 1);
+      if(sp>1){
+        td.rowSpan = sp;
+        for(let k=1;k<sp;k++) covered[dateStr+'|'+(slot.id+k)] = true;
+        td.style.height = (92*sp)+'px';
+      }
+      items.forEach(c=>{
+        const col = COL[c.kind];
+        const div = document.createElement('div');
+        div.className = 'course ' + c.kind;
+        div.style.background = col.bg;
+        div.style.color = col.fg;
+        const txt = document.createElement('div');
+        txt.className='txt';
+        const nm = document.createElement('div');
+        nm.className='nm';
+        nm.textContent = c.name;
+        txt.appendChild(nm);
+        const rm = document.createElement('div');
+        rm.className='meta';
+        rm.textContent = c.room || '';
+        txt.appendChild(rm);
+        if(c.cls){ const m=document.createElement('div'); m.className='meta'; m.textContent=c.cls; txt.appendChild(m); }
+        div.appendChild(txt);
+        const tg = document.createElement('span');
+        tg.className='tag'; tg.textContent = col.tag;
+        div.appendChild(tg);
+        div.addEventListener('click', ()=>showModal(c));
+        td.appendChild(div);
+      });
+      tr.appendChild(td);
+    });
+    tby.appendChild(tr);
+  });
+
+  document.getElementById('nolec').hidden = any;
+}
+
+function showModal(c){
+  const col = COL[c.kind];
+  const tagTxt = {teach:'任教',phd:'博士',proctor:'监考',exam:'考试'}[c.kind];
+  const rowsOut = (c.date||'') + (c.time ? ' · ' + c.time : '');
+  let html = `<div class="m-title">${c.name}</div><span class="m-tag" style="background:${col.fg}">${tagTxt}</span><div class="m-rows">`;
+  html += `<div class="m-row"><span class="k">日期</span><span class="v">${rowsOut}</span></div>`;
+  html += `<div class="m-row"><span class="k">教室</span><span class="v">${c.room||'—'}</span></div>`;
+  if(c.cls) html += `<div class="m-row"><span class="k">班级</span><span class="v">${c.cls}</span></div>`;
+  if(c.partner) html += `<div class="m-row"><span class="k">搭档</span><span class="v">${c.partner}</span></div>`;
+  if(c.who) html += `<div class="m-row"><span class="k">教师</span><span class="v">${c.who}</span></div>`;
+  if(c.week) html += `<div class="m-row"><span class="k">周次</span><span class="v">${c.week}</span></div>`;
+  if(c.span) html += `<div class="m-note">📌 ${c.span}</div>`;
+  if(c.kind==='exam') html += `<div class="m-note">📌 考试安排以教务/任课老师最终通知为准。</div>`;
+  if(c.name==='国际商务英语' && c.kind==='proctor') html += `<div class="m-note">📌 教室原表为空（与上一行合并），按你确认 = A教203。</div>`;
+  html += `</div>`;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+document.getElementById('wkPrev').addEventListener('click', ()=>{ if(curIdx>0){ curIdx--; render(); } });
+document.getElementById('wkNext').addEventListener('click', ()=>{ if(curIdx<WEEKS.length-1){ curIdx++; render(); } });
+render();
+</script>
+</body>
+</html>
